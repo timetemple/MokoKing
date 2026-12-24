@@ -1,3 +1,3 @@
-local plr = game.Players.Localplayer
+local plr = game.Players.LocalPlayer
 
 print(plr.Name)
