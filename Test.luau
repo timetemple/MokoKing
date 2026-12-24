@@ -1,2 +1,4 @@
 local plr = game.Players.LocalPlayer
-print(plr.Name)
+
+print("Initializing Mokoking: DEATH PROTOCOL ACTIVATED")
+print("Welcome" .. plr.Name)
