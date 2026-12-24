@@ -1,43 +1,31 @@
-local plr = game.Players.LocalPlayer
+local Players = game:GetService("Players")
+local plr = Players.LocalPlayer
 
-print("Initializing Mokoking: DEATH PROTOCOL ACTIVATED")
-print("Welcome: " .. string.upper(plr.Name))
+local function offsetShoulder(character, armName, jointName, x)
+    local arm = character:WaitForChild(armName, 10)
+    local joint = arm and arm:WaitForChild(jointName, 10)
 
-local function offsetArms(character)
-    print("Searching for arm joints...")
-
-    local leftShoulder
-    local rightShoulder
-
-    for _, obj in ipairs(character:GetDescendants()) do
-        if obj:IsA("Motor6D") then
-            if obj.Name == "LeftShoulder" or obj.Name == "Left Shoulder" then
-                leftShoulder = obj
-            elseif obj.Name == "RightShoulder" or obj.Name == "Right Shoulder" then
-                rightShoulder = obj
-            end
-        end
+    if joint and joint:IsA("Motor6D") then
+        joint.C0 *= CFrame.new(x, 0, 0)
+        print(jointName .. " offset applied")
+        return true
     end
 
-    if leftShoulder then
-        leftShoulder.C0 = leftShoulder.C0 * CFrame.new(-1, 0, 0)
-        print("Left arm offset applied")
-    else
-        warn("Mokoking: Left shoulder not found!")
-    end
-
-    if rightShoulder then
-        rightShoulder.C0 = rightShoulder.C0 * CFrame.new(1, 0, 0)
-        print("Right arm offset applied")
-    else
-        warn("Mokoking: Right shoulder not found!")
-    end
-
-    print("DEATH PROTOCOL: ACTIVE")
+    warn(jointName .. " Motor6D not found")
+    return false
 end
 
-if plr.Character then
-    offsetArms(plr.Character)
+local function offsetArms(character)
+    local left = offsetShoulder(character, "LeftUpperArm", "LeftShoulder", -1)
+    local right = offsetShoulder(character, "RightUpperArm", "RightShoulder", 1)
+
+    if left and right then
+        print("DEATH PROTOCOL: ACTIVE")
+    end
 end
 
 plr.CharacterAdded:Connect(offsetArms)
+
+if plr.Character then
+    task.spawn(offsetArms, plr.Character)
+end
